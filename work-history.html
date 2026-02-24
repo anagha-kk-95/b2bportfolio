@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anagha Krishnakumar — The Series</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #080808; --dark: #111; --panel: #181818;
+  --border: rgba(255,255,255,0.07); --white: #ffffff;
+  --yellow: #d4f000; --mid: rgba(255,255,255,0.45); --dim: rgba(255,255,255,0.2);
+}
+html { scroll-behavior: smooth; }
+body { font-family: "Inter", sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(to bottom, rgba(8,8,8,0.98), transparent);
+}
+.nav-logo { font-family: "DM Serif Display", serif; font-size: 1rem; color: var(--white); text-decoration: none; }
+.nav-back { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+.nav-back:hover { color: var(--white); }
+
+/* SHOW HEADER */
+#show-header {
+  min-height: 85vh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 4rem 5rem; position: relative; overflow: hidden;
+}
+.show-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 30% 50%, rgba(212,240,0,0.04) 0%, transparent 60%), linear-gradient(160deg, #0d0d0d 0%, #080808 100%);
+}
+.show-scanlines {
+  position: absolute; inset: 0; z-index: 0; opacity: 0.03; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,1) 2px, rgba(255,255,255,1) 3px);
+}
+.show-content { position: relative; z-index: 1; max-width: 700px; }
+.show-series-label {
+  font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--yellow); margin-bottom: 1.5rem; font-weight: 600;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.show-series-label::before { content: ""; width: 30px; height: 1px; background: var(--yellow); }
+.show-title {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: clamp(5rem, 14vw, 12rem); line-height: 0.88; letter-spacing: 0.02em; color: var(--white);
+  opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
+}
+.show-title em {
+  font-style: italic; font-family: "DM Serif Display", serif;
+  font-size: 0.6em; color: rgba(255,255,255,0.35); display: block; letter-spacing: 0;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.show-meta {
+  display: flex; align-items: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.7s ease 0.5s forwards;
+}
+.show-meta-item { font-size: 0.7rem; color: var(--mid); }
+.show-meta-item strong { color: var(--white); font-weight: 600; }
+.show-meta-dot { width: 3px; height: 3px; background: var(--dim); border-radius: 50%; }
+.show-logline {
+  font-family: "DM Serif Display", serif; font-size: clamp(1rem, 2vw, 1.3rem);
+  font-style: italic; color: var(--mid); margin-top: 1.5rem; line-height: 1.5; max-width: 540px;
+  opacity: 0; animation: fadeUp 0.7s ease 0.7s forwards;
+}
+
+/* SEASON STRIP */
+.season-strip {
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 4rem;
+  overflow-x: auto; gap: 0;
+  position: sticky; top: 70px; z-index: 100;
+  background: rgba(8,8,8,0.97); backdrop-filter: blur(10px);
+}
+.season-strip::-webkit-scrollbar { display: none; }
+.season-btn {
+  font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase;
+  font-weight: 500; color: var(--dim); background: none; border: none;
+  border-bottom: 2px solid transparent; cursor: pointer;
+  padding: 1.1rem 1.4rem; white-space: nowrap; transition: all 0.2s;
+  font-family: "Inter", sans-serif; position: relative; bottom: -1px;
+}
+.season-btn:hover { color: var(--white); }
+.season-btn.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+.season-strip-label {
+  font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(255,255,255,0.15); margin-right: 2rem; white-space: nowrap; padding: 1.1rem 0;
+}
+
+/* SEASONS */
+.seasons { padding: 0 4rem 8rem; }
+.season {
+  border-top: 1px solid var(--border); padding: 5rem 0;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.season.visible { opacity: 1; transform: translateY(0); }
+.season-header { display: grid; grid-template-columns: 120px 1fr auto; align-items: start; gap: 3rem; margin-bottom: 3rem; }
+.season-number {
+  font-family: "Bebas Neue", sans-serif; font-size: 6rem; line-height: 1;
+  color: rgba(255,255,255,0.04); letter-spacing: 0.02em; user-select: none; transition: color 0.3s;
+}
+.season:hover .season-number { color: rgba(212,240,0,0.08); }
+.season-label { font-size: 0.52rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--yellow); margin-bottom: 0.8rem; font-weight: 600; }
+.season-company { font-family: "DM Serif Display", serif; font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 400; line-height: 0.95; color: var(--white); }
+.season-company em { font-style: italic; color: var(--mid); }
+.season-role { font-size: 0.78rem; color: var(--mid); margin-top: 0.8rem; }
+.season-dates { font-family: "Bebas Neue", sans-serif; font-size: 1.1rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.2); text-align: right; white-space: nowrap; padding-top: 0.5rem; }
+
+/* EPISODES */
+.episodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-left: 150px; }
+.episode {
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 1.5rem; transition: border-color 0.2s, background 0.2s;
+  position: relative; overflow: hidden;
+}
+.episode::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(212,240,0,0.03) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.episode:hover { border-color: rgba(255,255,255,0.15); background: #1e1e1e; }
+.episode:hover::before { opacity: 1; }
+.ep-number { font-size: 0.48rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--yellow); opacity: 0.6; margin-bottom: 0.7rem; font-weight: 600; }
+.ep-title { font-family: "DM Serif Display", serif; font-size: 1rem; font-weight: 400; line-height: 1.3; color: var(--white); margin-bottom: 0.5rem; }
+.ep-desc { font-size: 0.72rem; color: var(--dim); line-height: 1.6; }
+
+/* ACHIEVEMENT */
+.season-achievement {
+  margin-left: 150px; margin-top: 2px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-top: 2px solid var(--yellow); padding: 1.5rem;
+  display: flex; align-items: flex-start; gap: 1.5rem;
+}
+.achievement-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+.achievement-label { font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--yellow); margin-bottom: 0.4rem; font-weight: 600; display: block; }
+.achievement-text { font-family: "DM Serif Display", serif; font-size: 0.92rem; font-style: italic; color: var(--mid); line-height: 1.6; }
+
+/* CREDITS */
+.credits { border-top: 1px solid var(--border); padding: 4rem; text-align: center; }
+.credits-title { font-family: "Bebas Neue", sans-serif; font-size: 0.8rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--dim); margin-bottom: 2rem; }
+.credits-name { font-family: "DM Serif Display", serif; font-size: clamp(2rem, 5vw, 4rem); color: var(--white); }
+.credits-name em { font-style: italic; color: var(--yellow); }
+.credits-sub { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-top: 1rem; }
+.credits-cta {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+  font-weight: 600; color: var(--black); background: var(--white);
+  padding: 0.85rem 2rem; text-decoration: none; border: 2px solid var(--white);
+  margin-top: 2.5rem; transition: all 0.2s;
+}
+.credits-cta:hover { background: var(--yellow); border-color: var(--yellow); }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  nav { padding: 1.2rem 1.5rem; }
+  #show-header { padding: 0 1.5rem 4rem; }
+  .season-strip { padding: 0 1.5rem; }
+  .seasons { padding: 0 1.5rem 5rem; }
+  .season-header { grid-template-columns: 60px 1fr; gap: 1.5rem; }
+  .season-number { font-size: 3.5rem; }
+  .season-dates { display: none; }
+  .episodes { grid-template-columns: 1fr; margin-left: 0; }
+  .season-achievement { margin-left: 0; }
+  .credits { padding: 3rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Anagha Krishnakumar</a>
+  <a href="index.html" class="nav-back">&#8592; Back to Portfolio</a>
+</nav>
+
+<section id="show-header">
+  <div class="show-bg"></div>
+  <div class="show-scanlines"></div>
+  <div class="show-content">
+    <p class="show-series-label">A Career in Five Seasons</p>
+    <h1 class="show-title">The<br>Work.<br><em>A Series by Anagha Krishnakumar</em></h1>
+    <div class="show-meta">
+      <span class="show-meta-item"><strong>7</strong> Years</span>
+      <span class="show-meta-dot"></span>
+      <span class="show-meta-item"><strong>5</strong> Companies</span>
+      <span class="show-meta-dot"></span>
+      <span class="show-meta-item"><strong>3</strong> Continents</span>
+      <span class="show-meta-dot"></span>
+      <span class="show-meta-item">B2B &middot; B2C &middot; Agency &middot; SaaS &middot; Enterprise</span>
+    </div>
+    <p class="show-logline">"Seven years of making complex things sound inevitable &mdash; across agency floors, SaaS dashboards, and enterprise war rooms."</p>
+  </div>
+</section>
+
+<div class="season-strip" id="seasonStrip">
+  <span class="season-strip-label">Jump to season</span>
+  <button class="season-btn active" data-target="s1">S01 &middot; Metropol9</button>
+  <button class="season-btn" data-target="s2">S02 &middot; Freelance</button>
+  <button class="season-btn" data-target="s3">S03 &middot; Freshworks</button>
+  <button class="season-btn" data-target="s4">S04 &middot; Merkle</button>
+  <button class="season-btn" data-target="s5">S05 &middot; HungryForever</button>
+</div>
+
+<div class="seasons">
+
+  <div class="season" id="s1">
+    <div class="season-header">
+      <div class="season-number">01</div>
+      <div class="season-info">
+        <p class="season-label">Season 01 &middot; 2024 &mdash; Present</p>
+        <h2 class="season-company"><em>Metropol9</em></h2>
+        <p class="season-role">Senior Creative Strategist</p>
+      </div>
+      <div class="season-dates">2024<br>&mdash;<br>Present</div>
+    </div>
+    <div class="episodes">
+      <div class="episode"><p class="ep-number">Ep 01</p><h3 class="ep-title">Campaign Architecture</h3><p class="ep-desc">Building integrated campaign frameworks for B2B enterprise clients &mdash; from brief to messaging to execution across channels.</p></div>
+      <div class="episode"><p class="ep-number">Ep 02</p><h3 class="ep-title">Executive Thought Leadership</h3><p class="ep-desc">Ghostwriting LinkedIn articles and POV papers for C-suite clients &mdash; including pieces for Infosys leadership on sustainability and AI.</p></div>
+      <div class="episode"><p class="ep-number">Ep 03</p><h3 class="ep-title">Messaging & Narrative Design</h3><p class="ep-desc">Developing core messaging architectures &mdash; value propositions, brand narratives, and positioning frameworks for technology brands.</p></div>
+    </div>
+    <div class="season-achievement">
+      <span class="achievement-icon">&#10022;</span>
+      <div><span class="achievement-label">Season Highlight</span><p class="achievement-text">Ghostwritten thought leadership published on LinkedIn for senior Infosys executives &mdash; driving engagement in sustainability and AI transformation narratives.</p></div>
+    </div>
+  </div>
+
+  <div class="season" id="s2">
+    <div class="season-header">
+      <div class="season-number">02</div>
+      <div class="season-info">
+        <p class="season-label">Season 02 &middot; 2022 &mdash; 2024</p>
+        <h2 class="season-company">Freelance <em>B2B Consultant</em></h2>
+        <p class="season-role">Independent Creative Strategist</p>
+      </div>
+      <div class="season-dates">2022<br>&mdash;<br>2024</div>
+    </div>
+    <div class="episodes">
+      <div class="episode"><p class="ep-number">Ep 01</p><h3 class="ep-title">AI Video Telematics Scripts</h3><p class="ep-desc">Scripted demo and marketing videos for a niche B2B platform &mdash; translating dense technical features into clear, outcome-led narratives.</p></div>
+      <div class="episode"><p class="ep-number">Ep 02</p><h3 class="ep-title">Event Collateral &mdash; 3 Continents</h3><p class="ep-desc">Led messaging and creative direction for event collateral across US, Europe, and India &mdash; brand consistency across distinct markets.</p></div>
+      <div class="episode"><p class="ep-number">Ep 03</p><h3 class="ep-title">Social Strategy &mdash; B2B</h3><p class="ep-desc">Shaped social content direction and messaging frameworks that built credibility for technical B2B brands in specialised categories.</p></div>
+    </div>
+    <div class="season-achievement">
+      <span class="achievement-icon">&#10022;</span>
+      <div><span class="achievement-label">Season Highlight</span><p class="achievement-text">Built and managed an independent consulting practice across multiple B2B clients &mdash; delivering end-to-end creative strategy with no brief left unwritten.</p></div>
+    </div>
+  </div>
+
+  <div class="season" id="s3">
+    <div class="season-header">
+      <div class="season-number">03</div>
+      <div class="season-info">
+        <p class="season-label">Season 03 &middot; 2021 &mdash; 2022</p>
+        <h2 class="season-company"><em>Freshworks</em></h2>
+        <p class="season-role">Content Strategist &mdash; Demand Generation</p>
+      </div>
+      <div class="season-dates">2021<br>&mdash;<br>2022</div>
+    </div>
+    <div class="episodes">
+      <div class="episode"><p class="ep-number">Ep 01</p><h3 class="ep-title">Demand Gen Whitepapers</h3><p class="ep-desc">Developed guides and whitepapers translating product capabilities into value-led content &mdash; supporting pipeline growth across CX and ITSM product lines.</p></div>
+      <div class="episode"><p class="ep-number">Ep 02</p><h3 class="ep-title">Google Search & Display</h3><p class="ep-desc">Performance-focused messaging across Google Search and display &mdash; informed by A/B testing to maximise CTR and conversion.</p></div>
+      <div class="episode"><p class="ep-number">Ep 03</p><h3 class="ep-title">Content Strategy & SEO</h3><p class="ep-desc">Built content frameworks and SEO-led editorial strategies positioning Freshworks as a thought leader in the SaaS customer experience space.</p></div>
+    </div>
+    <div class="season-achievement">
+      <span class="achievement-icon">&#10022;</span>
+      <div><span class="achievement-label">Season Highlight</span><p class="achievement-text">Contributed to demand generation content infrastructure at one of India&#39;s fastest-growing SaaS unicorns &mdash; writing across product lines and global markets.</p></div>
+    </div>
+  </div>
+
+  <div class="season" id="s4">
+    <div class="season-header">
+      <div class="season-number">04</div>
+      <div class="season-info">
+        <p class="season-label">Season 04 &middot; 2019 &mdash; 2021</p>
+        <h2 class="season-company">Merkle <em>Singapore</em></h2>
+        <p class="season-role">Senior Copywriter</p>
+      </div>
+      <div class="season-dates">2019<br>&mdash;<br>2021</div>
+    </div>
+    <div class="episodes">
+      <div class="episode"><p class="ep-number">Ep 01</p><h3 class="ep-title">Integrated Campaigns</h3><p class="ep-desc">Led campaign conceptualisation for Infosys, EY, and Oracle simultaneously &mdash; defining messaging architectures at enterprise scale.</p></div>
+      <div class="episode"><p class="ep-number">Ep 02</p><h3 class="ep-title">Multi-Channel Content</h3><p class="ep-desc">Executed content across social, web, app, email, and video formats &mdash; managing multiple client accounts at one of Asia&#39;s leading data-driven agencies.</p></div>
+      <div class="episode"><p class="ep-number">Ep 03</p><h3 class="ep-title">Pitch Decks & QBRs</h3><p class="ep-desc">Structured narratives for senior stakeholders in pitch decks and quarterly business reviews &mdash; helping the agency win and retain key accounts.</p></div>
+    </div>
+    <div class="season-achievement">
+      <span class="achievement-icon">&#10022;</span>
+      <div><span class="achievement-label">Season Highlight</span><p class="achievement-text">Worked across Infosys, EY, and Oracle simultaneously &mdash; delivering campaign architecture from Singapore for global markets.</p></div>
+    </div>
+  </div>
+
+  <div class="season" id="s5">
+    <div class="season-header">
+      <div class="season-number">05</div>
+      <div class="season-info">
+        <p class="season-label">Season 05 &middot; 2017 &mdash; 2019</p>
+        <h2 class="season-company">Hungry<em>Forever</em></h2>
+        <p class="season-role">Copywriter & Content Strategist</p>
+      </div>
+      <div class="season-dates">2017<br>&mdash;<br>2019</div>
+    </div>
+    <div class="episodes">
+      <div class="episode"><p class="ep-number">Ep 01</p><h3 class="ep-title">Brand Voice & Copywriting</h3><p class="ep-desc">Developed brand voice guidelines and copy across food, lifestyle, and consumer categories &mdash; finding the tone that made brands worth reading.</p></div>
+      <div class="episode"><p class="ep-number">Ep 02</p><h3 class="ep-title">Social & Digital Content</h3><p class="ep-desc">Created and executed social media content strategies &mdash; building community and brand personality across digital platforms for B2C clients.</p></div>
+      <div class="episode"><p class="ep-number">Ep 03</p><h3 class="ep-title">The Origin Story</h3><p class="ep-desc">Where it all started &mdash; learning that a well-placed word can change how someone feels about a brand, a product, or an idea.</p></div>
+    </div>
+    <div class="season-achievement">
+      <span class="achievement-icon">&#10022;</span>
+      <div><span class="achievement-label">Season Highlight</span><p class="achievement-text">The beginning of everything &mdash; where curiosity about words turned into a career. Every brief since has been chasing that same feeling of getting it exactly right.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="credits">
+  <p class="credits-title">Created, Written &amp; Produced by</p>
+  <h2 class="credits-name">Anagha <em>Krishnakumar</em></h2>
+  <p class="credits-sub">Creative Strategist &middot; B2B &middot; Seven Years In</p>
+  <a href="index.html" class="credits-cta">&#8592; Back to Portfolio</a>
+</div>
+
+<script>
+// Season nav buttons
+document.querySelectorAll('.season-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var target = btn.getAttribute('data-target');
+    var el = document.getElementById(target);
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 130;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+    document.querySelectorAll('.season-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  });
+});
+
+// Scroll reveal
+window.addEventListener('load', function() {
+  var obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.05 });
+  document.querySelectorAll('.season').forEach(function(s) { obs.observe(s); });
+
+  // Highlight active season in strip on scroll
+  window.addEventListener('scroll', function() {
+    var ids = ['s1','s2','s3','s4','s5'];
+    var current = 's1';
+    ids.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 200) current = id;
+    });
+    document.querySelectorAll('.season-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-target') === current);
+    });
+  });
+});
+</script>
+</body>
+</html>
